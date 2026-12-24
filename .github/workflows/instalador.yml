@@ -1,0 +1,19 @@
+name: Crear instalador
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish AfinaBT.csproj -c Release -r win-x64 --self-contained true -o app
+      - run: curl.exe -fL -o EqualizerAPO.exe https://sourceforge.net/projects/equalizerapo/files/1.4.2/EqualizerAPO-x64-1.4.2.exe/download
+      - run: if ((Get-Item EqualizerAPO.exe).Length -lt 5MB) { throw "Descarga incorrecta de Equalizer APO" }
+      - run: choco install innosetup --version=6.4.3 -y --allow-downgrade
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: AfinaBT-Setup
+          path: salida/AfinaBT-Setup.exe
